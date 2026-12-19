@@ -1,5 +1,6 @@
 const $=selector=>document.querySelector(selector);
 const icons={
+  chat:'<path d="M3.8 17.1a9.6 9.6 0 1 1 3.4 3.2L2.4 21.6Z"/><path stroke-width="1.45" d="M8.9 7.1c.5-.2.9 0 1.1.5l.9 2.1c.1.4 0 .7-.3 1l-.8.8a8 8 0 0 0 3 3l.9-1c.3-.3.6-.4 1-.2l2 .9c.5.2.7.6.5 1.1-.4 1.3-1.6 2.1-3 1.8a10.3 10.3 0 0 1-7.1-7.3c-.2-1.2.6-2.3 1.8-2.7Z"/>',
   controls:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',
   cube:'<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/>',
   section:'<path d="M3 21h18M5 21V3h14v18M5 8h14M5 13h9M5 17h14M10 3v18"/>',
@@ -46,8 +47,10 @@ const available=spaces.filter(s=>s.status==='available');
 const vacantLevels=available.flatMap(s=>s.parts);
 const availableArea=vacantLevels.reduce((sum,id)=>sum+Number(level(id).area.replaceAll(',','')),0).toLocaleString('en-US');
 const phone=(data.whatsapp||'').replace(/\D/g,'');
-const number=phone.replace(/^(92)(\d{3})(\d{7})$/,'$1 $2 $3');
-const callLink=phone?'<a class="call" href="tel:+'+phone+'">Call +'+number+'</a>':'';
+function chatLink(label,message,style){
+  const url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+  return '<a class="chat '+style+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+icon('chat')+label+icon('diagonal')+'</a>';
+}
 if(available.length){
   const cta=$('#vacancies');
   cta.hidden=false;
@@ -294,7 +297,7 @@ function vacancies(){
     '<div class="availability">'+available.length+' listing'+(available.length===1?'':'s')+' · '+vacantLevels.length+' level'+(vacantLevels.length===1?'':'s')+' · '+availableArea+' sq ft covered</div>'+
     '<p>Facing Central Square Park with parking in front. Select a level to explore its layout or enquire about a viewing.</p>'+
     spaceCards(available)+'<p class="disclaimer">Covered areas include shared and service space. Confirm usable area and rent with management.</p>'+
-    '<div class="contactRow"><button class="secondary" data-panel="directory">Explore all floors '+icon('arrow')+'</button>'+callLink+'</div>';
+    '<div class="contactRow"><button class="secondary" data-panel="directory">Explore all floors '+icon('arrow')+'</button></div>';
   bindFloors();
 }
 function directory(initial='all'){
@@ -334,11 +337,11 @@ function lease(interest){
     options.map(f=>'<option value="'+f.id+'" '+(chosen===f?'selected':'')+'>'+f.name+'</option>').join('')+'</select>'+
     '<label for="message">Your message</label><textarea id="message" rows="6"></textarea>'+
     (phone||email?'<div id="links"></div>':'<p>Copy this message to share with plaza management. Online contact details are pending.</p>')+
-    callLink+'<button id="copy" class="'+(phone||email?'secondary':'primary')+'">'+icon('copy')+' Copy enquiry</button><p role="status" id="feedback"></p>';
+    '<button id="copy" class="'+(phone||email?'secondary':'primary')+'">'+icon('copy')+' Copy enquiry</button><p role="status" id="feedback"></p>';
   const pick=$('#pick'),message=$('#message');
   function links(){
     const text=encodeURIComponent(message.value);
-    if($('#links'))$('#links').innerHTML=(phone?'<a class="primary" href="https://wa.me/'+phone+'?text='+text+'" target="_blank" rel="noopener noreferrer">Open WhatsApp '+icon('diagonal')+'</a>':'')+
+    if($('#links'))$('#links').innerHTML=(phone?chatLink('Open WhatsApp',message.value,'primary'):'')+
      (email?'<a class="secondary" href="mailto:'+safe(email)+'?subject=Abdullah%20Plaza%20K13%20leasing&amp;body='+text+'">Email management '+icon('diagonal')+'</a>':'');
     $('#feedback').textContent='';
   }
@@ -376,7 +379,8 @@ function locationSheet(){
     (model&&!surroundings?'<button id="locality">'+icon('cube')+' View surroundings</button>':'')+'</div>'+
     '<div id="mapFrame"></div><p id="mapCaption" lang="en" dir="ltr" aria-live="polite"></p>'+
     '<div class="mapActions">'+link(directions,'Directions to K13','primary')+link(dest,'Open in Google Maps','external')+'</div>'+
-    '<div class="contactRow"><button class="secondary" data-panel="lease">Arrange a visit '+icon('arrow')+'</button>'+callLink+'</div>';
+    '<div class="contactRow">'+(phone?chatLink('Chat on WhatsApp','Hello, I would like to arrange a visit to Abdullah Plaza K13, Central Square, DHA Multan.','secondary'):
+      '<button class="secondary" data-panel="lease">Arrange a visit '+icon('arrow')+'</button>')+'</div>';
   function loadMap(street){
     $('#areaMap').setAttribute('aria-pressed',!street);
     $('#street').setAttribute('aria-pressed',street);

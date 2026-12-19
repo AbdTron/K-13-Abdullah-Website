@@ -60,7 +60,7 @@ nav .current:after{content:"";position:absolute;bottom:0;height:2px;background:v
 .outline .icon{width:17px}
 .primary i,.outline i{transition:transform .25s}
 .primary:hover i{transform:translateX(3px)}
-.outline:hover i{transform:translate(2px,-2px)}
+.outline:hover i:last-child{transform:translate(2px,-2px)}
 .iconBtn{width:var(--round);height:var(--round);border-radius:50%}
 .iconBtn:hover,.views button:hover,.rail button:hover{background:var(--highlight);box-shadow:0 2px 12px #172c2112}
 .mobile{display:none}
@@ -312,18 +312,33 @@ label{font-weight:700;display:block;margin:17px 0 7px;font-size:13px}
 /* Leasing and floor navigation */
 .entryActions{display:flex;align-items:flex-start;flex-direction:column;gap:13px}
 #vacancies span+span{display:none}
-.explore,.facts,.pair,.call{gap:8px;font-size:13px;color:var(--accent)}
+.explore,.facts,.pair{gap:8px;font-size:13px;color:var(--accent)}
 .explore{padding:6px 0}
-.explore:hover,.facts:hover,.call:hover,.pair:hover{text-decoration:underline}
+.explore:hover,.facts:hover,.pair:hover{text-decoration:underline}
 .facts{font-size:12px;color:var(--muted);padding:6px 0;margin-top:5px}
 .facts .icon{width:15px}
 #detail .pair{display:flex;gap:6px;margin-top:11px;font-weight:750;font-size:13px}
 .pair .icon,.explore .icon{width:16px;height:16px}
 #sheet .contactRow,#links{display:flex;flex-wrap:wrap;gap:0 15px;align-items:center}
 #sheet .contactRow .secondary{margin-right:auto}
-.call{margin-top:15px;font-size:14px;white-space:nowrap}
-#sheet>.call{margin-left:16px}
-#links{display:inline-flex}
+
+
+#links{display:inline-flex;vertical-align:middle}
+#sheet #links .chat{gap:9px;padding-inline:19px}
+#sheet .chat .icon:last-child{width:16px;margin-left:3px}
+#sheet #links+#copy{display:inline-flex;vertical-align:middle;margin:12px 0 0 19px;min-height:44px}
+#sheet .contactRow .chat{gap:8px;min-height:42px;margin-top:6px}
+header .outline{gap:9px;padding-inline:17px}
+header .outline [data-icon=chat] .icon{width:19px;height:19px;display:block}
+@media(max-width:1040px){header .outline{gap:7px;padding-inline:12px}}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ header .outline{gap:5px;padding-inline:9px}
+ header .outline [data-icon=chat] .icon{width:16px;height:16px}
+}
+@media(max-width:490px){
+ #sheet #links,#sheet #links .chat{width:100%}
+ #sheet #links+#copy{display:flex;margin:7px auto 0}
+}
 .offer{padding:18px;border:1px solid var(--line);border-radius:16px;margin:16px 0}
 #sheet details{margin-top:22px;border-top:1px solid var(--line);padding-top:18px;font-size:14px}
 #sheet summary{cursor:pointer;font-weight:750}
@@ -363,7 +378,7 @@ label{font-weight:700;display:block;margin:17px 0 7px;font-size:13px}
  #detail .floor-actions{top:calc(41px + clamp(26px,8vw,64px))}
  .views:has(#sectionView:not([hidden])) button{padding:0 10px}
  .views:has(#sectionView:not([hidden])) .icon{display:none}
- #sheet>.call{display:flex;margin:16px 0;justify-content:start}
+
  .parts button{font-size:11.5px;padding:9px}
  .parts button:last-child{margin-left:0}
 }
@@ -450,7 +465,7 @@ dialog.location{width:min(95vw,655px)}
 @media(max-width:400px){
  .mapChoices button{font-size:11px;padding:0 9px}
  .mapChoices .icon{display:none}
- .location #sheet .secondary,.location #sheet .call{font-size:12px}
+ .location #sheet .secondary{font-size:12px}
  #areaIntro .primary{top:8px;font-size:10.5px;height:40px;padding-inline:10px}
  #areaIntro .primary .icon{display:none}
  #areaIntro h1{font-size:28px;margin-top:11px}

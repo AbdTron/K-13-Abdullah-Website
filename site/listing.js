@@ -82,14 +82,8 @@ window.shareListing = async function({info,space,directory,model,sheet,icon,head
     lines(details,60,1100,960,details.length>165?16:details.length>104?19:23,650,ink);
     text('Illustrative layout. Covered area includes common and service space.',60,1198,20,500,muted);
     rect(0,1222,1080,128,green);
-    const contacts=[(directory.whatsapp||'').replace(/^\+?(92)(\d{3})(\d{7})$/,'+$1 $2 $3'),directory.email].filter(Boolean).join('    ·    ');
-    if(contacts){
-      text(occupied?'Plaza management':directory.whatsapp?'WhatsApp or call to arrange a visit':'Leasing enquiries',59,1271,20,550,'#c8dbd1');
-      text(contacts,59,1317,30,650,'#ffffff','Manrope',958);
-    }else{
-      text('Abdullah Plaza  /  K13',59,1296,31,650,'#fff');
-      c.textAlign='right';text('DHA Phase 1, Multan',1020,1296,24,550,'#dde9df');c.textAlign='left';
-    }
+    text(occupied?'Abdullah Plaza  /  K13':'Arrange a visit on WhatsApp',59,1296,29,650,'#fff');
+    c.textAlign='right';text('k13plaza.web.app',1020,1296,26,550,'#dde9df');c.textAlign='left';
     const file=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
     if(!file)throw Error('Image not available');
     save.disabled=false;
