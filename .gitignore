@@ -67,3 +67,11 @@ Resume here.md
 
 !.github/
 !.github/**
+
+# Public repository documentation and reviewed media
+!/LICENSE
+!/README.md
+!/docs/
+!/docs/screenshots/
+!/docs/screenshots/*.png
+!/docs/screenshots/central-square-tour.mp4
