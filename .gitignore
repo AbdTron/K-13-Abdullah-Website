@@ -1,0 +1,66 @@
+# Only these reviewed public paths may be added. Update this list for new site files.
+*
+!/.gitignore
+!/wrangler.jsonc
+!/site/
+!/site/assets/
+!/site/index.html
+!/site/style.css
+!/site/app.js
+!/site/plans.js
+!/site/model.js
+!/site/directory.js
+!/site/listing.js
+!/site/assets/three.min.js
+!/site/assets/mark.svg
+!/site/assets/three-license.txt
+!/site/assets/newsreader.woff2
+!/site/assets/manrope.woff2
+!/site/assets/newsreader-license.txt
+!/site/assets/manrope-license.txt
+
+# Keep internal material out even if the allowlist is expanded.
+Plaza Items/
+centralSq/
+Versions/
+backups/
+Plaza models/
+Review/
+tmp/
+output/
+.wrangler/
+node_modules/
+Edit directory.html
+Compare versions.html
+Resume here.md
+*.py
+*.ps1
+*.cjs
+*.bat
+*.zip
+*.7z
+*.tar*
+*.gz
+*.rar
+*.bak
+*.pdf
+*.dwg
+*.dxf
+*.rvt
+*.ifc
+*.blend*
+*.glb
+*.gltf
+*.obj
+*.fbx
+*.stl
+*.png
+.env*
+*.env*
+.dev.vars*
+*.key
+*.pem
+*.p12
+
+
+!firebase.json

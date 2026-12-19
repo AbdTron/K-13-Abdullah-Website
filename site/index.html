@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abdullah Plaza · K13, DHA Multan</title>
+<meta name="description" content="Explore Abdullah Plaza in 3D. View floor plans, check availability and arrange a visit at K13, Central Square, DHA Multan.">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="directory.js"></script>
+<script defer src="plans.js"></script>
+<script defer src="assets/three.min.js"></script>
+<script defer src="model.js"></script>
+<script defer src="listing.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div id="app">
+  <div id="viewport" role="group" aria-label="Interactive plaza viewer" tabindex="0">
+    <div id="illustration" hidden></div>
+    <div id="popup" hidden></div>
+  </div>
+  <header>
+    <a class="brand" href="#" aria-label="Abdullah Plaza home">
+      <svg viewBox="0 0 48 50" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+        <path d="M3 45V18l12-7v34m7 0V9l11-6v42m0-41 11 7v34M9 45V19m18 26V12m12 33V14"/>
+      </svg>
+      <div>Abdullah<span>Plaza</span></div>
+    </a>
+    <nav aria-label="Main">
+      <a class="current" href="#">Explore</a>
+      <button data-panel="directory">Directory</button>
+      <button data-destination="location">Location</button>
+    </nav>
+    <div class="actions">
+      <button class="iconBtn mode" id="theme" title="Switch to evening" aria-label="Switch to evening" data-icon="moon"></button>
+      <button class="outline" data-panel="lease">Leasing enquiry <i data-icon="diagonal"></i></button>
+      <button class="iconBtn mobile" title="Open menu" aria-label="Open menu" data-panel="menu" data-icon="menu"></button>
+    </div>
+  </header>
+  <main aria-live="polite">
+    <div id="intro">
+      <button class="eyebrow" data-destination="location" title="Location and surroundings"><i data-icon="pin"></i> K13 <b>·</b> DHA Multan</button>
+      <h1>Abdullah <br>Plaza</h1>
+      <div class="stats"><div>8 <span>Marla</span></div><div>8 <span>Levels</span></div><div>14,124 sq ft <span>Total covered area</span></div></div>
+      <div class="entryActions">
+        <button class="primary" id="vacancies" data-panel="available" hidden></button>
+        <button id="explore" class="primary" data-panel="directory">Explore all floors <i data-icon="arrow"></i></button>
+      </div>
+      <button class="facts" data-panel="details">Property details <i data-icon="plus"></i></button>
+    </div>
+    <div id="areaIntro" hidden>
+      <div class="eyebrow"><i data-icon="pin"></i> K13 <b>·</b> DHA Multan</div>
+      <h1>Central <br>Square</h1>
+      <p>Abdullah Plaza faces Central Square Park, with parking directly in front and convenient access to Jinnah Avenue.</p>
+      <button class="primary" data-panel="location">Map &amp; directions <i data-icon="diagonal"></i></button>
+      <a href="#" class="back"><i data-icon="back"></i> Back to plaza</a>
+      <small>Illustrative layout · Approximate scale</small>
+    </div>
+    <div id="detail" hidden></div>
+  </main>
+  <div id="landmarks" hidden><a href="#" aria-label="K13, back to plaza">K13</a><span>Parking</span><span>Central Square Park</span><span>Central gate</span><span>Jinnah Avenue</span><span>Access road</span></div>
+  <p id="modelHint" hidden><span>Drag to rotate · Click a floor to explore</span><span>Swipe to rotate · Tap a floor to explore</span></p>
+  <button id="discover" data-destination="location">Explore Central Square <i data-icon="arrow"></i></button>
+  <div id="tags" hidden></div>
+  <div id="stairLink" hidden></div>
+  <aside id="floors" aria-label="Select floor">
+    <h2>Floors</h2>
+    <div class="rail"></div>
+  </aside>
+  <footer>
+    <div class="guide"><span><i data-icon="drag"></i> Drag to rotate</span><span><i data-icon="mouse"></i> Scroll to zoom</span></div>
+    <div class="views" role="group" aria-label="Viewer mode">
+      <button id="viewA" aria-pressed="true"><i data-icon="cube"></i>Building</button>
+      <button id="viewB" aria-pressed="false"><i data-icon="layers"></i>Split view</button>
+      <button id="both" title="Ground and mezzanine together" aria-pressed="false" hidden><i data-icon="layers"></i>G + M</button>
+      <button id="sectionView" aria-pressed="false"><i data-icon="section"></i>Section</button>
+      <button id="locationMode" aria-pressed="false" data-destination="location"><i data-icon="pin"></i>Location</button>
+    </div>
+    <button id="toolToggle" class="iconBtn" aria-label="Viewer tools" aria-controls="tools" aria-expanded="false" data-icon="controls"></button>
+    <div class="tools" id="tools" role="group" aria-label="Viewer tools">
+      <button class="iconBtn" data-icon="minus" aria-label="Zoom out" title="Zoom out" id="less"></button>
+      <button class="iconBtn" data-icon="plus" aria-label="Zoom in" title="Zoom in" id="more"></button>
+      <button class="iconBtn" data-icon="reset" aria-label="Reset view" title="Reset view" id="reset"></button>
+      <button class="iconBtn" data-icon="expand" aria-label="Expand viewer" title="Expand viewer" id="expand"></button>
+    </div>
+  </footer>
+  <div id="notice" role="status" hidden></div>
+</div>
+<dialog id="panel" aria-labelledby="dialogTitle">
+  <button class="iconBtn close" data-icon="close" title="Close" aria-label="Close"></button>
+  <section id="sheet"></section>
+</dialog>
+<noscript>Please enable JavaScript to explore Abdullah Plaza.</noscript>
+</body>
+</html>
