@@ -127,6 +127,7 @@ function goto(id,asPlan=false){
 }
 function navigate(){
   const [part,sub]=location.hash.slice(1).split('/');
+  const previousFloor=together?'GM':code;
   const wasArea=surroundings,enterFloor=!code&&!section&&!wasArea;
   closeTools();
   hover(null);
@@ -138,6 +139,15 @@ function navigate(){
   split=!!model&&part==='split';
   if(code||surroundings)enlarged=false;
   update();
+  const selectedFloor=together?'GM':code;
+  if(selectedFloor && selectedFloor!==previousFloor){
+    window.trackPlaza('floor_select',{
+      floor_id:selectedFloor,
+      floor_name:together?'Ground floor + mezzanine':level(code).name,
+      view_mode:plan?'plan':together?'combined':'3d'
+    });
+  }
+  if(surroundings && !wasArea)window.trackPlaza('central_square_view');
   if(part==='available')openPanel('available');
   if(code&&sub==='enquire')openPanel('lease',code);
   if(!model&&part==='surroundings')openPanel('location');
@@ -166,7 +176,7 @@ function update(){
   const info=level(code),entry=data.levels[code];
   tags.hidden=!split;
   stairButtons(together?null:code);
-  document.title=!code&&!section&&!split&&!surroundings?'Abdullah Plaza K13 | Commercial space in DHA Multan':(together?'Ground + mezzanine · ':info?info.name+' · ':surroundings?'Central Square · ':section?'Section · ':'')+'Abdullah Plaza · K13, DHA Multan';
+  document.title='Abdullah Plaza K13';
   $('#intro').hidden=!!code||surroundings;
   $('#areaIntro').hidden=!surroundings;
   $('#landmarks').hidden=!surroundings;
@@ -284,7 +294,7 @@ document.addEventListener('keydown',e=>{
     model?.rotate(dx*.2,dy*.1);e.preventDefault();
   }
 });
-function heading(title){return '<p class="kicker">K13 · Abdullah Plaza</p><h2 class="title" id="dialogTitle">'+title+'</h2>'}
+function heading(title){return '<p class="kicker">Abdullah Plaza K13</p><h2 class="title" id="dialogTitle">'+title+'</h2>'}
 function spaceCards(list){
   return list.map(s=>'<article class="offer"><h3>'+s.name+'</h3>'+
     '<div>'+s.area+' sq ft covered'+(s.parts.length>1?' · One lease':'')+'</div>'+
@@ -414,9 +424,14 @@ function propertySheet(){
     block('Building &amp; access',[['Plot','8 marla'],['Frontage × depth','30′ × 60′'],['Levels','8 including basement'],['Total covered area','14,124 sq ft'],['Access','Lift and stairs']],true)+
     block('Hall dimensions from the plans',[level('B'),level('G'),level('M'),level('01')].map(f=>[f.id==='01'?'Floors 1–5':f.name,f.hall]))+
     block('Available spaces',available.map(s=>[s.name,s.area+' sq ft covered']))+
-    '<p class="spaceLinks"><a href="basement/index.html">Basement</a> · <a href="ground-mezzanine/index.html">Ground floor + mezzanine</a></p>'+
+    '<p class="spaceLinks"><a href="/basement/">Basement</a> · <a href="/ground-mezzanine/">Ground floor + mezzanine</a></p>'+
     '<p class="footnote">Covered area includes shared and service areas, including 150 sq ft of rooftop service space. Hall dimensions are from the proposed drawings. Verify usable areas, layout and finishes on site.</p>'+
     '<button class="primary" data-panel="location">'+icon('pin')+' Location &amp; parking</button>';
+  if(location.protocol==='file:'){
+    for(const link of sheet.querySelectorAll('.spaceLinks a')){
+      link.href=link.getAttribute('href').slice(1)+'index.html';
+    }
+  }
 }
 function openPanel(type,interest){
   closeTools();model?.cancelTour();activeNav(type);
@@ -441,6 +456,18 @@ function openPanel(type,interest){
   panel.scrollTop=0;
 }
 document.addEventListener('click',e=>{
+  const chat=e.target.closest?.('a.chat');
+  if(chat){
+    const visit=!!chat.closest('.contactRow');
+    const interest=visit?'':$('#pick')?.value;
+    const selected=interest?spaceFor(interest):null;
+    let space='general';
+    if(selected)space=selected.parts.length>1?'ground-mezzanine':selected.id==='B'?'basement':selected.id;
+    window.trackPlaza('whatsapp_click',{
+      page_context:visit?'location':'leasing',
+      space_interest:visit?'visit':space
+    });
+  }
   if(e.target.closest?.('[data-destination="location"]')){showLocation();return}
   const trigger=e.target.closest?.('[data-panel]');
   if(trigger)openPanel(trigger.dataset.panel,trigger.dataset.interest);

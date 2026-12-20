@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://k13plaza.web.app/sitemap.xml
+Sitemap: https://k13plaza.atrons.net/sitemap.xml

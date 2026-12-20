@@ -343,8 +343,8 @@ window.createPlaza = function(view, onPick, onHover) {
   box(roof,-9.7,y+4.8,23.7,.1,2.3,.1,slab);
   for(let x=0;x<4;x++)box(roof,8+x*1.28,y+2.28,30.07,.84,1.52,.08,trim);
   const sign=texture(1024,128,(c,w,h)=>{
-    c.fillStyle='#353b35';c.font='600 71px Georgia';c.textBaseline='middle';
-    const text='ABDULLAH PLAZA',tracking=14;
+    c.fillStyle='#353b35';c.font='600 65px Georgia';c.textBaseline='middle';
+    const text='ABDULLAH PLAZA K13',tracking=9;
     let x=(w-c.measureText(text).width-(text.length-1)*tracking)/2;
     for(const letter of text){c.fillText(letter,x,h*.55);x+=c.measureText(letter).width+tracking}
   });
@@ -870,13 +870,19 @@ window.createPlaza = function(view, onPick, onHover) {
     const {yaw,pitch,zoom,gap}=state;
     const mobile=(W<=760||W/H<=.8)&&!(H<=570&&W>H);
     const mix=state.context;
-    const cx=expanded?.49:mobile?.437+mix*.063:.568+mix*.057;
     const mobileTop=mobile?document.querySelector('main').getBoundingClientRect().bottom+10:0;
     const mobileHeight=H-76-mobileTop;
     const home=!id&&!locality&&!split&&!flat;
     const whole=!id&&!flat&&!split;
     const frame=whole?1-mix:0;
-    const cy=expanded?.478:mobile?(mobileTop+mobileHeight*(.49-.034*frame))/H:.497-.037*frame;
+    // Align the road with the mobile mode selector. Its centre is offset by
+    // half the 45px tools button and 7px gap. Keep the azimuth pivot stable.
+    const phoneFrame=mobile && !expanded && W<=560 && whole ? frame : 0;
+    const roadWidth=Math.min(.77,.90-52/W);
+    const plazaX=.5-26/W+.021;
+    const cx=expanded ? .49 : mobile ? .437+mix*.063+(plazaX-.437)*phoneFrame : .568+mix*.057;
+    const mobileY=.49-.034*frame+.025*phoneFrame;
+    const cy=expanded ? .478 : mobile ? (mobileTop+mobileHeight*mobileY)/H : .497-.037*frame;
     const focusStairs=id==='GM'&&target.focus===1;
     const center=focusStairs?5.3:id==='GM'?6.6:id?1.7:(38.8-4.1*frame)+gap*(showcase?3:2.48)-mix*27;
     const depth=mix*98;
@@ -903,7 +909,8 @@ window.createPlaza = function(view, onPick, onHover) {
     }
     const height=focusStairs?24:id==='GM'?71:id?63:(whole?110+gap*6:97+gap*7.5);
     const avail=expanded?.846:mobile?Math.min(.63,mobileHeight/H):(H<540?.685:.773);
-    const maxWidth=expanded?.84:mobile?(whole?.812:.785):whole?.50:(id?.41:.423);
+    const overviewWidth=.812+(roadWidth-.812)*phoneFrame;
+    const maxWidth=expanded ? .84 : mobile ? (whole ? overviewWidth : .785) : whole ? .50 : (id ? .41 : .423);
     const objWidth=focusStairs?21:id?64:whole?Math.hypot(78*Math.cos(yaw),126*Math.sin(yaw)):(46*Math.abs(Math.cos(yaw))+81*Math.abs(Math.sin(yaw)));
     const base=Math.max(height/avail,Math.max(focusStairs?21:id?64:52,objWidth)*H/(W*maxWidth));
     const areaScale=Math.max(321/avail,357*H/(W*(expanded?.87:mobile?.95:.59)));
@@ -940,7 +947,7 @@ window.createPlaza = function(view, onPick, onHover) {
         invite.style.top=Math.min(bottom+12,H-(mobile?125:H<570?104:Math.max(132,H*.116+50)))+'px';
       }
     }
-    if(home&&hint&&!hint.classList.contains('seen')){
+    if(home&&!mobile&&hint&&!hint.classList.contains('seen')){
       const baseY=cy*H+(center+3.1+Math.sin(pitch)*78)*H/scale;
       hint.style.left=cx*W+'px';
       hint.style.top=Math.min(baseY+13,H-(mobile?106:Math.max(92,H*.116+16)))+'px';

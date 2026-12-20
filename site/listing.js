@@ -12,7 +12,7 @@ window.shareListing = async function({info,space,directory,model,sheet,icon,head
   const status=sheet.querySelector('#shareStatus');
   sheet.querySelector('#saveDrawing').onclick=download;
   if(live){
-    const link=new URL(location.pathname,location.origin);
+    const link=new URL(document.querySelector('link[rel=canonical]').href);
     if(info.id==='B'||(space.parts.length>1&&['G','M'].includes(info.id))){
       link.pathname=info.id==='B'?'/basement/':'/ground-mezzanine/';
     }else link.hash=info.id;
@@ -58,9 +58,9 @@ window.shareListing = async function({info,space,directory,model,sheet,icon,head
     c.stroke(new Path2D('M3 45V18l12-7v34m7 0V9l11-6v42m0-41 11 7v34M9 45V19m18 26V12m12 33V14'));
     c.restore();
     c.letterSpacing='2.8px';
-    text('ABDULLAH PLAZA',140,82,27,800,green);
+    text('ABDULLAH PLAZA K13',140,82,25,800,green);
     c.letterSpacing='0px';
-    c.textAlign='right';text('K13  ·  Central Square, DHA Multan',1021,82,24,600,muted);c.textAlign='left';
+    c.textAlign='right';text('Central Square, DHA Multan',1021,82,24,600,muted);c.textAlign='left';
     rule(134);
     text(info.name,55,265,102,400,ink,'Newsreader',692);
     const available=listing.status==='available',occupied=listing.status==='occupied';
@@ -84,12 +84,12 @@ window.shareListing = async function({info,space,directory,model,sheet,icon,head
     lines(details,60,1100,960,details.length>165?16:details.length>104?19:23,650,ink);
     text('Illustrative layout. Covered area includes common and service space.',60,1198,20,500,muted);
     rect(0,1222,1080,128,green);
-    text(occupied?'Abdullah Plaza  /  K13':'Arrange a visit on WhatsApp',59,1296,29,650,'#fff');
-    c.textAlign='right';text('k13plaza.web.app',890,1296,26,550,'#dde9df');c.textAlign='left';
+    text(occupied?'Abdullah Plaza K13':'Arrange a visit on WhatsApp',59,1296,29,650,'#fff');
+    c.textAlign='right';text('k13plaza.atrons.net',880,1296,25,550,'#dde9df');c.textAlign='left';
     // Render the verified matrix directly to keep local canvas exports origin-clean.
     const matrix=window.plazaQR?.[info.id==='B'?'B':pair?'GM':'home'];
     if(matrix){
-      const cell=Math.floor(116/(matrix.length+8)),size=(matrix.length+8)*cell;
+      const cell=Math.floor(124/(matrix.length+8)),size=(matrix.length+8)*cell;
       const left=1024-size,top=1286-Math.floor(size/2);
       rect(left,top,size,size,'#fff');
       matrix.forEach((row,y)=>[...row].forEach((bit,x)=>{

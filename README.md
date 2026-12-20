@@ -1,10 +1,10 @@
-# K13 Abdullah Plaza
+# Abdullah Plaza K13
 
-Explore an interactive 3D model of Abdullah Plaza in Central Square, DHA Multan. Select a floor to see its layout, compare levels in Split view, or zoom out to find the plaza beside Central Square Park.
+Explore an interactive 3D model of Abdullah Plaza K13 in Central Square, DHA Multan. Select a floor to see its layout, compare levels in Split view, or zoom out to find the plaza beside Central Square Park.
 
-[Explore the live site](https://k13plaza.web.app) · [Watch the 7-second plaza tour](docs/screenshots/central-square-tour.mp4)
+[Explore the live site](https://k13plaza.atrons.net) · [Watch the 7-second plaza tour](docs/screenshots/central-square-tour.mp4)
 
-![Desktop overview of Abdullah Plaza with interactive floor controls](docs/screenshots/desktop-hero.png)
+![Desktop overview of Abdullah Plaza K13 with interactive floor controls](docs/screenshots/desktop-hero.png)
 
 ## Central Square and mobile views
 
