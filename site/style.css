@@ -513,7 +513,7 @@ dialog.location{width:min(95vw,655px)}
  #intro .stats div{font-size:12px}
  #intro .stats span{font-size:9px}
 }
-#modelHint{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:12.5px;font-weight:600;color:var(--muted);pointer-events:none;transition:opacity .45s}
+#modelHint{text-align:center;line-height:1.4;position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:12.5px;font-weight:600;color:var(--muted);pointer-events:none;transition:opacity .45s}
 #modelHint.seen{opacity:0}
 #modelHint span+span{display:none}
 #app:has(#modelHint:not([hidden])) .guide span:first-child{display:none}
@@ -526,7 +526,7 @@ dialog.location{width:min(95vw,655px)}
  #modelHint{font-size:10px}
 }
 @media(max-height:570px) and (orientation:landscape){
- #modelHint{top:auto!important;bottom:54px}
+ #modelHint{top:auto!important;bottom:56px}
 }
 
 #detail.duplex h1{font-size:min(4.55vw,8vh,78px);max-width:6em}
@@ -632,4 +632,11 @@ dialog.location{width:min(95vw,655px)}
  #landmarks>*{font-size:10px;padding:5px 8px}
  #landmarks a{min-height:29px}
  #landmarks span:nth-child(n+5){display:none}
+}
+
+#sheet .spaceLinks a{text-decoration:underline;text-underline-offset:3px;color:var(--accent)}
+@media(max-height:625px) and (orientation:portrait){
+ #modelHint{top:auto!important;bottom:63px}
+ #modelHint span+span{font-size:0}
+ #modelHint span+span:before{content:"1 finger to rotate · 2 to pan or zoom";font-size:10px}
 }

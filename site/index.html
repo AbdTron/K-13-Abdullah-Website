@@ -3,20 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Abdullah Plaza · K13, DHA Multan</title>
-<meta name="description" content="Explore Abdullah Plaza in 3D. View floor plans, check availability and arrange a visit at K13, Central Square, DHA Multan.">
+<title>Abdullah Plaza K13 | Commercial space in DHA Multan</title>
+<meta name="description" content="Explore commercial space at Abdullah Plaza K13, Central Square, DHA Multan. Tour eight levels in 3D, see floor plans and arrange a visit.">
+<link rel="canonical" href="https://k13plaza.web.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Abdullah Plaza K13">
+<meta property="og:url" content="https://k13plaza.web.app/">
+<meta property="og:title" content="Abdullah Plaza K13 | Commercial space in DHA Multan">
+<meta property="og:description" content="Explore commercial space at Abdullah Plaza K13, Central Square, DHA Multan. Tour eight levels in 3D, see floor plans and arrange a visit.">
+<meta property="og:image" content="https://k13plaza.web.app/assets/plaza.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Architectural model of Abdullah Plaza K13 facing Central Square Park">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://k13plaza.web.app/assets/plaza.jpg">
+<meta name="twitter:image:alt" content="Architectural model of Abdullah Plaza K13 facing Central Square Park">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Place","name":"Abdullah Plaza K13","url":"https://k13plaza.web.app/","image":"https://k13plaza.web.app/assets/plaza.jpg","address":{"@type":"PostalAddress","streetAddress":"K13, Central Square, DHA Phase 1","addressLocality":"Multan","addressRegion":"Punjab","addressCountry":"PK"}}</script>
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="style.css">
 <script defer src="directory.js"></script>
 <script defer src="plans.js"></script>
 <script defer src="assets/three.min.js"></script>
 <script defer src="model.js"></script>
+<script defer src="assets/qr.js"></script>
 <script defer src="listing.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
 <div id="app">
-  <div id="viewport" role="group" aria-label="Interactive plaza viewer" tabindex="0">
+  <div id="viewport" role="group" aria-label="Interactive plaza viewer. Drag to rotate and tilt. Use two fingers to pan and pinch to zoom. Arrow keys rotate, plus and minus zoom, zero resets." tabindex="0">
     <div id="illustration" hidden></div>
     <div id="popup" hidden></div>
   </div>
@@ -25,7 +40,7 @@
       <svg viewBox="0 0 48 50" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
         <path d="M3 45V18l12-7v34m7 0V9l11-6v42m0-41 11 7v34M9 45V19m18 26V12m12 33V14"/>
       </svg>
-      <div>Abdullah<span>Plaza</span></div>
+      <div>Abdullah <span>Plaza</span></div>
     </a>
     <nav aria-label="Main">
       <a class="current" href="#">Explore</a>
@@ -60,7 +75,7 @@
     <div id="detail" hidden></div>
   </main>
   <div id="landmarks" hidden><a href="#" aria-label="K13, back to plaza">K13</a><span>Parking</span><span>Central Square Park</span><span>Central gate</span><span>Jinnah Avenue</span><span>Access road</span></div>
-  <p id="modelHint" hidden><span>Drag to rotate · Click a floor to explore</span><span>Swipe to rotate · Tap a floor to explore</span></p>
+  <p id="modelHint" hidden><span>Drag to rotate · Click a floor to explore</span><span>Swipe to rotate or tilt · Tap a floor to explore<br>Use two fingers to pan or pinch to zoom</span></p>
   <button id="discover" data-destination="location">Explore Central Square <i data-icon="arrow"></i></button>
   <div id="tags" hidden></div>
   <div id="stairLink" hidden></div>
@@ -91,6 +106,6 @@
   <button class="iconBtn close" data-icon="close" title="Close" aria-label="Close"></button>
   <section id="sheet"></section>
 </dialog>
-<noscript>Please enable JavaScript to explore Abdullah Plaza.</noscript>
+<noscript><style>#app{display:none}</style><div style="padding:6vw"><h1>Abdullah Plaza K13</h1><p>Commercial space facing Central Square Park, DHA Multan. Choose a space or enable JavaScript for the 3D tour.</p><a href="basement/index.html">Basement</a> · <a href="ground-mezzanine/index.html">Ground floor + mezzanine</a></div></noscript>
 </body>
 </html>

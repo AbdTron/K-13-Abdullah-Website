@@ -75,3 +75,17 @@ Resume here.md
 !/docs/screenshots/
 !/docs/screenshots/*.png
 !/docs/screenshots/central-square-tour.mp4
+
+# Listing pages and public sharing assets
+!/site/basement/
+!/site/ground-mezzanine/
+!/site/space.css
+!/site/space.js
+!/site/robots.txt
+!/site/sitemap.xml
+!/site/basement/index.html
+!/site/ground-mezzanine/index.html
+!/site/assets/plaza.jpg
+!/site/assets/basement.jpg
+!/site/assets/ground-mezzanine.jpg
+!/site/assets/qr.js

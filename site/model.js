@@ -746,6 +746,32 @@ window.createPlaza = function(view, onPick, onHover) {
   let journey=null,plazaPose=null,farRequested=false;
   const pose=({yaw,pitch,zoom,x,y})=>({yaw,pitch,zoom,x,y});
   const nearestYaw=(v,ref)=>ref+Math.atan2(Math.sin(v-ref),Math.cos(v-ref));
+  let originX=.5,originY=.5,rendered=false;
+  // Hold the last exterior frame only during the dissolve. The cutaway
+  // itself is rendered in 3D, starting at the selected slab's projection.
+  function captureLevel(code){
+    const i=P.ids.indexOf(code==='GM'?'G':code);
+    const levelY=levels[i].position.y+(code==='GM'?6.6:1.7);
+    const point=new T.Vector3(0,levelY,0).project(camera);
+    const layer=document.createElement('canvas');
+    layer.width=Math.min(canvas.width,1440);
+    layer.height=Math.round(layer.width*H/W);
+    layer.style.pointerEvents='none';
+    layer.setAttribute('aria-hidden','true');
+    const ctx=layer.getContext('2d');
+    if(!ctx)return null;
+    renderer.render(scene,camera);
+    ctx.drawImage(canvas,0,0,layer.width,layer.height);
+    canvas.after(layer);
+    return {layer,x:clamp((1+point.x)/2,.12,.92),y:clamp((1-point.y)/2,.1,.9),scale:camera.top-camera.bottom};
+  }
+  function finishReveal(){
+    if(!journey?.level)return;
+    journey.level.layer.remove();
+    canvas.style.opacity='';
+    stairLink.style.opacity='';
+    journey=null;
+  }
   function travel(from){
     const duration=1050*Math.max(.28,Math.abs(target.context-from.context));
     target.yaw=nearestYaw(target.yaw,from.yaw);
@@ -756,6 +782,11 @@ window.createPlaza = function(view, onPick, onHover) {
   // fading independently without pulling the camera back to its preset.
   function steer(){
     if(!journey||journey.steering)return;
+    if(journey.level){
+      Object.assign(target,pose(state));
+      finishReveal();
+      return;
+    }
     Object.assign(target,pose(state));
     journey.steering=true;
   }
@@ -764,6 +795,13 @@ window.createPlaza = function(view, onPick, onHover) {
     const {from,start,duration,steering}=journey;
     const t=reduced.matches?1:clamp((now-start)/duration,0,1);
     const q=smooth(0,1,t);
+    if(journey.level){
+      if(t===1){finishReveal();dirty=true;return}
+      journey.progress=q;
+      journey.level.layer.style.opacity=1-smooth(0,.48,t);
+      canvas.style.opacity=smooth(0,.36,t);
+      stairLink.style.opacity=smooth(.55,.92,t);
+    }
     for(const k of Object.keys(target)){
       if(steering&&k!=='context'&&k!=='gap')continue;
       let u=q;
@@ -814,7 +852,7 @@ window.createPlaza = function(view, onPick, onHover) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelTour()});
   reduced.addEventListener('change',cancelTour);
   function draw(now){
-    const f=reduced.matches?1:1-Math.exp(-Math.min(52,now-(previous||now-17))*.014);
+    const f=reduced.matches?1:1-Math.exp(-Math.min(52,now-(previous||now-17))*(pointers.size ? .034 : .014));
     previous=now;
     animating=false;
     if(tween){
@@ -869,7 +907,13 @@ window.createPlaza = function(view, onPick, onHover) {
     const objWidth=focusStairs?21:id?64:whole?Math.hypot(78*Math.cos(yaw),126*Math.sin(yaw)):(46*Math.abs(Math.cos(yaw))+81*Math.abs(Math.sin(yaw)));
     const base=Math.max(height/avail,Math.max(focusStairs?21:id?64:52,objWidth)*H/(W*maxWidth));
     const areaScale=Math.max(321/avail,357*H/(W*(expanded?.87:mobile?.95:.59)));
-    const scale=base*Math.pow(areaScale/base,mix)/zoom;
+    originX=cx;originY=cy;
+    if(journey?.level){
+      const s=journey.level,k=1-journey.progress;
+      state.x=(s.x-cx)*k;state.y=(s.y-cy)*k;
+      state.zoom=Math.pow(clamp(base/s.scale,.28,1.35),k);
+    }
+    const scale=base*Math.pow(areaScale/base,mix)/state.zoom;
     const aspect=W/H;
     camera.left=-scale*aspect*(cx+state.x);camera.right=camera.left+scale*aspect;
     camera.top=scale*(cy+state.y);camera.bottom=camera.top-scale;
@@ -899,7 +943,7 @@ window.createPlaza = function(view, onPick, onHover) {
     if(home&&hint&&!hint.classList.contains('seen')){
       const baseY=cy*H+(center+3.1+Math.sin(pitch)*78)*H/scale;
       hint.style.left=cx*W+'px';
-      hint.style.top=Math.min(baseY+13,H-(mobile?91:Math.max(92,H*.116+16)))+'px';
+      hint.style.top=Math.min(baseY+13,H-(mobile?106:Math.max(92,H*.116+16)))+'px';
     }
     if(stairLink&&!stairLink.hidden){
       camera.updateMatrixWorld();
@@ -929,6 +973,7 @@ window.createPlaza = function(view, onPick, onHover) {
       renderer.shadowMap.needsUpdate=true;dirty=false;
     }
     renderer.render(scene,camera);
+    rendered=true;
     if(animating)requestAnimationFrame(draw);else previous=0;
   }
   function redraw(shadows=false){
@@ -954,7 +999,7 @@ window.createPlaza = function(view, onPick, onHover) {
     redraw();
   }
   function reset(snap=false){
-    journey=null;farRequested=false;
+    finishReveal();journey=null;farRequested=false;
     Object.assign(target,{yaw:id==='M'?-.52:id?.71:split?.43:.145,pitch:id==='M'?1.16:id?.92:split?.32:.225,zoom:1,x:0,y:0,focus:0,gap:split?10:0});
     if(id==='GM')Object.assign(target,{yaw:.56,pitch:.68});
     if(locality)Object.assign(target,{yaw:-.74,pitch:.98,context:1});
@@ -968,6 +1013,8 @@ window.createPlaza = function(view, onPick, onHover) {
     const from={...state};
     const atPlaza=!id&&!split&&!flat&&!locality;
     if(atPlaza&&resetView&&!journey)plazaPose=pose(target);
+    const reveal=rendered&&code&&!id&&!flat&&!plan&&!area&&!locality&&!journey&&!reduced.matches&&!document.hidden
+      ?captureLevel(code):null;
     if(area)cancelTour();
     const fromDrawing=flat||!!id;
     if(code||separate||plan)showcase=false;
@@ -993,7 +1040,12 @@ window.createPlaza = function(view, onPick, onHover) {
         }else if(!split&&plazaPose)Object.assign(target,plazaPose);
         travel(from);
       }else reset(change||moving);
-      if(change&&!flat&&!locality&&!reduced.matches){
+      if(reveal){
+        // Match the original heading, taking the shortest route to the detail angle.
+        const yaw=nearestYaw(from.yaw,target.yaw);
+        const start={...target,yaw:target.yaw+clamp(yaw-target.yaw,-1.25,1.25),pitch:from.pitch};
+        journey={from:start,start:performance.now(),duration:730,level:reveal,progress:0};
+      }else if(change&&rendered&&!flat&&!locality&&!reduced.matches){
         state.zoom=.93;
         state.pitch=Math.max(.05,target.pitch-.07);
       }
@@ -1001,6 +1053,7 @@ window.createPlaza = function(view, onPick, onHover) {
   }
   function inspectStairs(){
     if(id!=='GM')return;
+    finishReveal();
     if(target.focus){reset();return}
     Object.assign(target,{yaw:.25,pitch:.31,zoom:1,x:0,y:0,focus:1});
     Object.assign(state,target,{zoom:reduced.matches?1:.94});
@@ -1013,18 +1066,18 @@ window.createPlaza = function(view, onPick, onHover) {
     sky.color.setHex(dark?0x91adce:0xfffeff);sky.intensity=dark?.94:1.83;
     glow.color.setHex(dark?0xffdd84:0xffe4ae);redraw();
   }
-  function zoomBy(factor,x=W/2,y=H/2){
+  function zoomBy(factor,x=originX*W,y=originY*H,dx=0,dy=0){
+    // Scale about the previous two-finger midpoint, then translate by
+    // its movement. Both fingers contribute equally, in any event order.
     steer();
     const old=target.zoom;
     target.zoom=clamp(old*factor,.65,3.2);
     if(target.zoom>.76)farRequested=false;
     else if(factor<1&&target.zoom<=.73&&!locality&&!id&&!split&&!flat)farRequested=true;
-    if(target.zoom<=1){target.x=target.y=0}
-    else{
-      const k=target.zoom/old-1;
-      target.x=clamp(target.x+(target.x+.52-x/W)*k,-.53,.53);
-      target.y=clamp(target.y+(target.y+.5-y/H)*k,-.83,.83);
-    }
+    const k=target.zoom/old-1;
+    const scaleBack=pinchStart?1:factor<1&&target.zoom<1?target.zoom/old:1;
+    target.x=clamp((target.x+(target.x+originX-x/W)*k)*scaleBack+dx/W,-.56,.56);
+    target.y=clamp((target.y+(target.y+originY-y/H)*k)*scaleBack+dy/H,-.62,.62);
     redraw();
   }
   const ray=new T.Raycaster(), pointer=new T.Vector2();
@@ -1038,15 +1091,23 @@ window.createPlaza = function(view, onPick, onHover) {
     return hit?hit.object.userData.id:null;
   }
   const pointers=new Map();
-  let pressedFloor=null,lastX,lastY,dragged=false,pinch=0,pan=false;
-  const span=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+  let pressedFloor=null,lastX,lastY,dragged=false,pan=false,afterPinch=false,pinchStart=null;
+  function pair(){
+    const [a,b]=pointers.values();
+    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,span:Math.max(12,Math.hypot(a.x-b.x,a.y-b.y))};
+  }
   canvas.addEventListener('pointerdown',e=>{
     // Preserve the hit from the rendered frame before the preview closes.
-    pressedFloor=pick(e);
+    if(pointers.size>=2)return;
+    afterPinch=false;
+    pressedFloor=pointers.size?null:pick(e);
     canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     dragged=pointers.size>1;pan=e.shiftKey||e.button===2;
     lastX=e.clientX;lastY=e.clientY;
-    if(dragged)pinch=span();
+    if(dragged){
+      steer();
+      pinchStart={...pair(),pose:pose(target)};
+    }
     canvas.style.cursor='grabbing';onHover(null);
   });
   canvas.addEventListener('pointermove',e=>{
@@ -1057,26 +1118,31 @@ window.createPlaza = function(view, onPick, onHover) {
       return;
     }
     const x=e.clientX,y=e.clientY,dx=x-lastX,dy=y-lastY;
-    if(!dragged&&Math.abs(dx)+Math.abs(dy)<4)return;
-    steer();dragged=true;
+    const touch=e.pointerType==='touch';
+    if((!dragged||afterPinch)&&Math.hypot(dx,dy)<(touch?8:4))return;
+    steer();dragged=true;afterPinch=false;
+    const prev=pinchStart;
     pointers.set(e.pointerId,{x,y});
-    if(pointers.size>1){
-      const next=span();
-      if(pinch>0)zoomBy(next/pinch,x,y);
-      pinch=next;
-    }else if(pan||(e.pointerType==='touch'&&target.zoom>1.28)){
-      target.x=clamp(target.x+dx/W,-.6,.6);target.y=clamp(target.y+dy/H,-.83,.83);
+    if(prev){
+      // Use a fixed baseline so event order cannot accumulate drift at a zoom limit.
+      const next=pair();
+      Object.assign(target,prev.pose);
+      zoomBy(next.span/prev.span,prev.x,prev.y,next.x-prev.x,next.y-prev.y);
+    }else if(pan){
+      zoomBy(1,x,y,dx,dy);
     }else{
-      target.yaw-=dx*.009;
-      target.pitch=clamp(target.pitch+dy*.006,.015,1.55);
+      const rate=touch?clamp(2.4/W,.0038,.0068)/Math.sqrt(Math.max(1,target.zoom)):.009;
+      target.yaw-=dx*rate;
+      target.pitch=clamp(target.pitch+dy*(touch?rate*.73:.006),.015,1.55);
     }
     lastX=x;lastY=y;redraw();
   });
   function up(e){
     if(!pointers.delete(e.pointerId))return;
+    pinchStart=null;
     canvas.style.cursor='grab';
-    if(pointers.size){const remain=[...pointers.values()][0];lastX=remain.x;lastY=remain.y;return}
-    if(!dragged&&e.type==='pointerup'&&e.button===0){
+    if(pointers.size){afterPinch=true;pressedFloor=null;const remain=[...pointers.values()][0];lastX=remain.x;lastY=remain.y;return}
+    if(!dragged&&e.type==='pointerup'&&e.button===0&&Math.hypot(e.clientX-lastX,e.clientY-lastY)<9){
       if(pressedFloor)onPick(pressedFloor==='plaza'?null:pressedFloor);
     }
   }

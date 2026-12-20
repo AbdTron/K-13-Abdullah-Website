@@ -13,7 +13,9 @@ window.shareListing = async function({info,space,directory,model,sheet,icon,head
   sheet.querySelector('#saveDrawing').onclick=download;
   if(live){
     const link=new URL(location.pathname,location.origin);
-    link.hash=info.id;
+    if(info.id==='B'||(space.parts.length>1&&['G','M'].includes(info.id))){
+      link.pathname=info.id==='B'?'/basement/':'/ground-mezzanine/';
+    }else link.hash=info.id;
     sheet.querySelector('#copyLink').onclick=async()=>{
       try{await navigator.clipboard.writeText(link.href);status.textContent='Floor link copied.'}
       catch{const linkBox=document.createElement('input');linkBox.readOnly=true;linkBox.value=link.href;
@@ -83,7 +85,17 @@ window.shareListing = async function({info,space,directory,model,sheet,icon,head
     text('Illustrative layout. Covered area includes common and service space.',60,1198,20,500,muted);
     rect(0,1222,1080,128,green);
     text(occupied?'Abdullah Plaza  /  K13':'Arrange a visit on WhatsApp',59,1296,29,650,'#fff');
-    c.textAlign='right';text('k13plaza.web.app',1020,1296,26,550,'#dde9df');c.textAlign='left';
+    c.textAlign='right';text('k13plaza.web.app',890,1296,26,550,'#dde9df');c.textAlign='left';
+    // Render the verified matrix directly to keep local canvas exports origin-clean.
+    const matrix=window.plazaQR?.[info.id==='B'?'B':pair?'GM':'home'];
+    if(matrix){
+      const cell=Math.floor(116/(matrix.length+8)),size=(matrix.length+8)*cell;
+      const left=1024-size,top=1286-Math.floor(size/2);
+      rect(left,top,size,size,'#fff');
+      matrix.forEach((row,y)=>[...row].forEach((bit,x)=>{
+        if(bit==='1')rect(left+(4+x)*cell,top+(4+y)*cell,cell,cell,green);
+      }));
+    }
     const file=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
     if(!file)throw Error('Image not available');
     save.disabled=false;

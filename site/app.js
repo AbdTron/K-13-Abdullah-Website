@@ -77,8 +77,8 @@ measureContent.observe($('main'));measureContent.observe(app);
 const tags=$('#tags');
 for(const f of levels){
   const btn=document.createElement('button'),d=data.levels[f.id];
-  btn.innerHTML=f.id+'<small>'+safe(d.tenant||(d.status==='available'?(spaceFor(f.id).parts.length>1?'G + M':'Available'):f.name))+'</small>';
-  btn.dataset.code=f.id;btn.setAttribute('aria-label','Open '+f.name.toLowerCase());
+  btn.innerHTML=f.id+' <small>'+safe(d.tenant||(d.status==='available'?(spaceFor(f.id).parts.length>1?'G + M':'Available'):f.name))+'</small>';
+  btn.dataset.code=f.id;btn.setAttribute('aria-label',btn.textContent+' · Open '+f.name.toLowerCase());
   btn.onclick=()=>goto(f.id);btn.onpointerenter=()=>hover(f.id);btn.onpointerleave=()=>hover(null);
   tags.append(btn);
 }
@@ -88,7 +88,8 @@ const floorButtons=[null,...ids.slice().reverse()].map(id=>{
   if(id&&data.levels[id].status==='available'){
     b.classList.add('vacant');b.setAttribute('aria-label',title+(spaceFor(id).parts.length>1?', available together as ground and mezzanine':', available'));
   }
-  b.innerHTML=(id||icon('layers'))+'<span>'+title+'</span>';
+  b.innerHTML=(id||icon('layers'))+' <span>'+title+'</span>';
+  if(id)b.setAttribute('aria-label',id+' '+b.getAttribute('aria-label'));
   b.onclick=()=>{if(!id&&!code&&!split&&!section&&!surroundings)reset();else goto(id,plan)};
   b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!code)hover(id)};
   b.onpointerleave=()=>hover(null);
@@ -126,7 +127,7 @@ function goto(id,asPlan=false){
 }
 function navigate(){
   const [part,sub]=location.hash.slice(1).split('/');
-  const wasArea=surroundings;
+  const wasArea=surroundings,enterFloor=!code&&!section&&!wasArea;
   closeTools();
   hover(null);
   together=!!(model&&combined&&part==='GM');
@@ -137,8 +138,10 @@ function navigate(){
   split=!!model&&part==='split';
   if(code||surroundings)enlarged=false;
   update();
+  if(part==='available')openPanel('available');
+  if(code&&sub==='enquire')openPanel('lease',code);
   if(!model&&part==='surroundings')openPanel('location');
-  if(wasArea!==surroundings&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if((wasArea!==surroundings||enterFloor&&code&&!plan)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     const block=$(surroundings?'#areaIntro':code?'#detail':'#intro');
     block.getAnimations().forEach(animation=>animation.cancel());
     block.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],
@@ -163,7 +166,7 @@ function update(){
   const info=level(code),entry=data.levels[code];
   tags.hidden=!split;
   stairButtons(together?null:code);
-  document.title=(together?'Ground + mezzanine · ':info?info.name+' · ':surroundings?'Central Square · ':section?'Section · ':'')+'Abdullah Plaza · K13, DHA Multan';
+  document.title=!code&&!section&&!split&&!surroundings?'Abdullah Plaza K13 | Commercial space in DHA Multan':(together?'Ground + mezzanine · ':info?info.name+' · ':surroundings?'Central Square · ':section?'Section · ':'')+'Abdullah Plaza · K13, DHA Multan';
   $('#intro').hidden=!!code||surroundings;
   $('#areaIntro').hidden=!surroundings;
   $('#landmarks').hidden=!surroundings;
@@ -411,6 +414,7 @@ function propertySheet(){
     block('Building &amp; access',[['Plot','8 marla'],['Frontage × depth','30′ × 60′'],['Levels','8 including basement'],['Total covered area','14,124 sq ft'],['Access','Lift and stairs']],true)+
     block('Hall dimensions from the plans',[level('B'),level('G'),level('M'),level('01')].map(f=>[f.id==='01'?'Floors 1–5':f.name,f.hall]))+
     block('Available spaces',available.map(s=>[s.name,s.area+' sq ft covered']))+
+    '<p class="spaceLinks"><a href="basement/index.html">Basement</a> · <a href="ground-mezzanine/index.html">Ground floor + mezzanine</a></p>'+
     '<p class="footnote">Covered area includes shared and service areas, including 150 sq ft of rooftop service space. Hall dimensions are from the proposed drawings. Verify usable areas, layout and finishes on site.</p>'+
     '<button class="primary" data-panel="location">'+icon('pin')+' Location &amp; parking</button>';
 }
